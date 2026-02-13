@@ -1,0 +1,92 @@
+<착륙 코드에 추가할 것들>
+
+위에 추가:
+from threading import Thread
+from pnuav.srv import arucoStart, arucoStartResponse
+process = None
+
+
+
+
+
+아래에 추가:
+def start_service(req):
+    global process
+    
+    if process is None:
+        rospy.loginfo("Start service received")
+        process = Thread(target=Image_converter)
+        process.start()
+        rospy.loginfo("Starting aruco...")
+        return arucoStartResponse(success=True)
+    else:
+        rospy.loginfo("Start error")
+        return arucoStartResponse(success=False)
+
+def aruco_service_server():
+    rospy.init_node('aruco', anonymous=False)
+    rospy.Service('aruco_start', arucoStart, start_service)
+    rospy.loginfo("aruco_service is ready.")
+    rospy.spin()
+
+if __name__ == "__main__":
+    aruco_service_server()
+
+
+
+
+
+삭제해야할 부분:
+def main(args):
+
+    rospy.init_node('Mission_node')
+    Image_converter()
+    # Draw_graph()
+
+    try:
+        rospy.spin()
+    except KeyboardInterrupt:
+        print("Shutting down")
+
+    out.release()
+    cv2.destroyAllWindows()
+if __name__ == '__main__':
+    rospy.init_node('Mission_node')
+    Image_converter()
+    
+    
+    
+<메인 코드에 추가할 것들>
+
+from pnuav.srv import detectorStop, detectorStart, AvoidObstacles, StopAvoidObstacles 에다 arucoStart 추가
+
+def call_aruco_start_service():
+    rospy.wait_for_service('aruco_start')
+    try:
+        start_service = rospy.ServiceProxy('aruco_start', arucoStart)
+        resp = start_service()
+        return resp.success
+    except rospy.ServiceException as e:
+        rospy.logerr(f"Service call failed: {e}")
+        return False
+
+
+        if landing_flag == 1:
+            Image_converter() 부분에서 Image_converter()를 다음 코드로 변경:
+            
+            result = call_aruco_start_service()
+            if result:
+                rospy.loginfo("Aruco started successfully.")
+            else:
+                rospy.loginfo("Failed to start Aruco.")
+
+
+if landing_flag == 1:
+    result = call_aruco_start_service()
+    if result:
+        rospy.loginfo("Aruco started successfully.")
+    else:
+        rospy.loginfo("Failed to start Aruco.")
+
+detector on off time check
+

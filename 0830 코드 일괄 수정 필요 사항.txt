@@ -1,0 +1,58 @@
+실비행이면 import glob
+
+heading 오차 3도
+
+mission flag 0 부분 변경
+
+    if mission_flag == 0:  # vertiport에서 출발
+        print("arming 대기중...")
+        
+        if current_state.armed is True:  # 드론 arm 여부 확인
+            set_mode("GUIDED")  # 모드 설정
+            rospy.sleep(2)  # 2초 대기
+            print("start takeoff")
+            takeoff(50)  # 50m 이륙 시도
+            print("vertiport에서 waypoint1로 이동하기 위해서 회전익으로 이륙")
+            
+            while abs(current_gps.altitude - start_alt - 50) > 1:  # 약간의 오차를 허용하여 고도 확인
+                print('waypoint1까지 남은 고도 : ', abs(current_gps.altitude - start_alt - 50))
+                rospy.sleep(1)  # 1초 대기
+                
+            mission_flag = 1  # 미션 플래그를 1로 설정
+
+arm 및 모드 변경 명령 삭제
+
+    #set_mode("GUIDED")  # 모드를 GUIDED로 설정
+    #rospy.sleep(2)  # 2초 대기
+
+    #rospy.sleep(2)  # 2초 대기
+    #arm()  # 드론 암 시도
+    #rospy.sleep(2)  # 2초 대기
+
+실비행 코드의 경우 ttyUSB 검색
+
+    USB_port = glob.glob('/dev/ttyUSB*')  # 연결된 ttyUSB 포트 검색
+
+태안 양산 풀시나리오, 양산 미션 없는 풀시나리오는 수정 완료
+이륙 지점에서 arming해야 start_alt가 정확함
+
+
+import sys
+
+sys.exit(0)
+
+코드 마지막에서 quit() 대신 사용 권장
+
+추가 경로점에서 선회 이상하게 하던데 확인 필요
+
+###################################################################################
+
+from pnuav.srv import codeShutdown
+
+rospy.Service('emergency_code_shutdown', codeShutdown, emergency_shutdown)  추가할 것들, 비상 종료 코드
+
+def emergency_shutdown(req):
+    rospy.loginfo("비상 종료")
+    os._exit(0)
+###################################################################################
+
